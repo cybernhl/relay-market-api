@@ -1,5 +1,9 @@
 # relay-market-api
 
+[![CI](https://github.com/cybernhl/relay-market-api/actions/workflows/ci.yml/badge.svg)](https://github.com/cybernhl/relay-market-api/actions/workflows/ci.yml)
+
+Version: `v0.1.0-poc`（PoC 階段，介面可能變更）
+
 Marketplace backend — accounts, escrow ledger, matching state machine, dynamic secrets, settlement and risk control.
 
 商城後端：帳號、escrow 帳本、媒合狀態機、動態密語、結算、風控
