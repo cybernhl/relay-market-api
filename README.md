@@ -48,5 +48,6 @@ PoC 已拆分進本 repo（`v0.1.0-poc`），機制經本地 PoC 與 smoke test 
 | 2026-12-24 | v0.1.0-poc | 補齊 .gitignore、LICENSE 佔位、SECURITY.md、CI workflow、版本 badge（`0c1eb25`） |
 | 2026-12-24 | v0.1.0-poc | SPEC §19 server 群組：成員證書核發、移除撤銷+群組金鑰輪替、epoch/lease 仲裁（`d337ecc`） |
 | 2026-12-24 | v0.1.0-poc | README History 章節 + docs/CHANGELOG.md；修正狀態敘述與文件索引 |
+| 2026-12-24 | v0.1.0-poc | PRODUCTION-PLAN 主副本入 git：docs/PRODUCTION-PLAN.md，之後每次更動 commit+push |
 
-完整紀錄見 [docs/CHANGELOG.md](docs/CHANGELOG.md)。
+完整紀錄見 [docs/CHANGELOG.md](docs/CHANGELOG.md)。PoC 轉正式規劃主副本見 [docs/PRODUCTION-PLAN.md](docs/PRODUCTION-PLAN.md)。
