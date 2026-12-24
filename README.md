@@ -26,3 +26,7 @@ PoC 規劃中：機制已在本地 PoC 驗證，本 repo 為正式拆分骨架�
 ## 文件
 
 見 [docs/](docs/README.md)。
+
+## PoC 程式碼
+
+`relay_market_api/`：marketplace（託管上架/escrow/餘額/重送/風控）、platform（媒合狀態機/結算）、platform_api（HTTP API）。vendored 模組見 [VENDORED.md](VENDORED.md)。測試：`python3 tests/test_smoke.py`。流程動畫見 relay-market-web 的 docs/assets。
