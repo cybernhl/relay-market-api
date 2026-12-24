@@ -25,7 +25,7 @@ Marketplace backend — accounts, escrow ledger, matching state machine, dynamic
 
 ## 狀態
 
-PoC 規劃中：機制已在本地 PoC 驗證，本 repo 為正式拆分骨架，尚未發布。
+PoC 已拆分進本 repo（`v0.1.0-poc`），機制經本地 PoC 與 smoke test 驗證；尚未發布正式版，介面可能變更。
 
 ## 文件
 
@@ -38,3 +38,15 @@ PoC 規劃中：機制已在本地 PoC 驗證，本 repo 為正式拆分骨架�
 ## Server 群組證書與 epoch 仲裁（SPEC §19）
 
 商城為 server 群組的信任與 fencing 權威：核發成員證書（seller_id、server_id、server 公鑰、角色 primary/backup、優先序、效期、group_id；新成員需賣家帳號授權 + 商城審核/試連）、移除成員時撤銷證書並輪替群組金鑰（新金鑰 sealed 下發其餘成員）、故障仲裁後核發單調遞增 epoch/lease（舊 epoch 訊息與同 epoch 衝突由 SDK 端拒絕）。介面見 `relay_market_api/server_group.py`（`issue_member_certificate` / `EpochAuthority` / `ServerGroup.remove_member`，vendored 自 relay-sdk-core）；MD5 不用於傳輸，完整性靠 AEAD tag 與簽章。
+
+## History / 變更歷史
+
+| 日期 | 版本 | 變更 |
+|---|---|---|
+| 2026-12-24 | v0.1.0-poc | 初始骨架：README + docs/architecture.md（`e364d2b`） |
+| 2026-12-24 | v0.1.0-poc | PoC 拆分進 repo：marketplace/platform/platform_api（託管上架、escrow/餘額、媒合狀態機、結算、風控），vendored 模組見 VENDORED.md（`db5f7cc`） |
+| 2026-12-24 | v0.1.0-poc | 補齊 .gitignore、LICENSE 佔位、SECURITY.md、CI workflow、版本 badge（`0c1eb25`） |
+| 2026-12-24 | v0.1.0-poc | SPEC §19 server 群組：成員證書核發、移除撤銷+群組金鑰輪替、epoch/lease 仲裁（`d337ecc`） |
+| 2026-12-24 | v0.1.0-poc | README History 章節 + docs/CHANGELOG.md；修正狀態敘述與文件索引 |
+
+完整紀錄見 [docs/CHANGELOG.md](docs/CHANGELOG.md)。
