@@ -1,26 +1,59 @@
 # 第一代驗證平台評估與完整流程測試規劃
 
-日期：2026-12-25
-狀態：評估報告（Google 文件內容未成功讀取，見 §1 限制）
+日期：2026-12-25（EdgeOne Makers 評估補入同日）
+狀態：評估報告（Google 文件已可讀，內容為騰訊雲 EdgeOne Makers 教學，評估見 §1）
 
-## 1. Google 文件讀取限制（誠實標示）
+## 1. EdgeOne Makers 評估（Google 文件內容）
 
-Sit 提供的文件連結以公開抓取開啟只得到 Google Docs loading / File could not open；
-Google Docs connector 目前未連接（not_connected），無法以帳號權限讀取內文。
-因此本報告**未評估該文件內具體服務內容**，不臆測其服務清單。
-待 Sit 連接 Google Docs、或把文件匯出 md/txt/pdf 上傳、或開「知道連結的人可檢視」後，
-再逐項對照 §2 的評估框架補上結論。
+文件介紹騰訊雲 EdgeOne Makers：serverless 全端託管，靜態站、
+Edge Functions + Cloud Functions、KV 1GB、Blob 1GB、PostgreSQL（Beta）免費；
+無 SSH、無常駐程序，Cloud Functions 單次上限 120 秒；
+免費版非商用、無 SLA；國際站免備案。
 
-評估框架（文件到位後逐項打分）：
+### 1.1 對照 relay 第一代驗證平台
 
-| 面向 | 問題 |
-|---|---|
-| 媒合信令 | 能否取代/備援第一代公開 init broker？有無 ACL、保留訊息、QoS、SLA？ |
-| 資料面 | 能否承載 broker real 角色（長連線、topic 隔離、動態憑證/撤銷）？ |
-| 後端託管 | 能否跑 market-api / init-gateway 長駐程序？免費額度與睡眠政策？ |
-| 資料庫 | 是否提供 SQLite 相容或可匯出 SQL？備份/還原？ |
-| 成本/資格 | 註冊要手機/信用卡嗎？免費額度、商業用途限制、地區限制？ |
-| 風險 | 服務終止前例、資料可攜性、供應商鎖定、條款是否允許轉售/媒合用途？ |
+| 元件 | EdgeOne 能否承載 | 評估 |
+|---|---|---|
+| plugin 靜態 demo | ✅ 靜態站 | 可作 Pages 的備援/對照部署（第二個 URL 驗證 plugin 框架無關、宿主嵌入不綁 Cloudflare）；主部署維持 Cloudflare Pages（已上線驗證） |
+| market-api | ⚠️ Edge/Cloud Functions | 可做備援/對照實作（同一 API 契約第二實作，驗證契約不綁 Workers）；120 秒上限對 HTTP API 足夠，但媒合狀態推進/逾時掃描需外部排程觸發，不如 Workers 現行做法順；主線維持 Workers+D1 |
+| init-gateway | ❌ 無常駐 | gateway 要長駐訂閱 init broker、收 ack/completed/tamper 事件；serverless 無 SSH/常駐，函式最長 120 秒，無法承載。第一代維持公開 init + 本機/PoC gateway，正式版 VPS |
+| broker real | ❌ | 無 MQTT broker 託管、無長連線 topic ACL；broker real 維持客戶自備（AWS IoT 優先）/ EMQX Cloud 驗證 |
+| 資料庫 | ⚠️ PostgreSQL Beta 免費 | 見 §3.1 PG vs D1/SQLite；Beta + 免費額度不確定，不作權威帳本 |
+| KV 1GB | ⚠️ | 可放 demo 設定/種子快照/媒合指標彙總；不可放密鑰、不可作 escrow 帳本（無交易一致性保證） |
+| Blob 1GB | ⚠️ | 可放動畫 GIF/MP4、測試向量、驗證報告產物；注意公開可讀假設，不放敏感檔 |
+
+### 1.2 區域延遲與資料落地風險
+
+- EdgeOne 節點以中國/新加坡為主：台灣使用者連新加坡延遲可接受，
+  但若流量經中國節點，延遲與跨境傳輸不確定性上升。
+- 資料落地：帳本/訂單若放騰訊雲 PG/KV，資料在中國/新加坡法域，
+  與「匿名撮合、平台不看內容」的定位衝突（即使內容 E2E 加密，
+  metadata 落地仍是信任問題）；第一代驗證只放假名 demo 資料可接受，
+  正式版不放真實帳本/個資。
+- 免費非商用 + 無 SLA + 額度縮水風險：免費方案條款可隨時調整
+  （前例：HiveMQ Serverless 2026-12-31 退場），只能當備援/對照，
+  不能當唯一部署；所有資料須可匯出、部署可重現（靜態檔+SQL 在 git）。
+
+### 1.3 採用建議
+
+- **採用（備援/對照）**：plugin 靜態 demo 第二部署點；
+  market-api API 契約對照實作（可選，12/28 後）；
+  Blob 放公開驗證產物。
+- **不採用**：gateway/broker 常駐、權威帳本（PG Beta）、
+  任何真實密鑰/個資存放、正式營運主部署。
+- 理由：EdgeOne 補的是「第二個 serverless 託管點」，
+  不是 relay 缺的長駐信令與 broker；主線 Cloudflare 已驗證，
+  換主線成本高於收益，備援價值在於證明 plugin/API 契約可攜。
+
+### 1.4 驗證步驟（若 Sit 開帳號）
+
+1. 註冊國際站（免備案），確認免費額度現行條款與區域選項（優先新加坡）。
+2. 部署 plugin 靜態 demo（同 Pages staging 內容），驗證 /demo/ api 模式
+   跨域呼叫 Workers 後端 CORS 需加 EdgeOne 網域。
+3. 量測台灣→EdgeOne 靜態載入延遲，與 Pages 對照記錄。
+4. （可選）Cloud Functions 實作 health/listings 唯讀端點對照契約。
+5. 確認 KV/Blob/PG 免費額度、匯出方式、刪除帳號資料清除政策後，
+   才放任何 demo 資料；真實密碼/密鑰永不放入。
 
 ## 2. 第一代驗證平台定位
 
@@ -43,9 +76,21 @@ Google Docs connector 目前未連接（not_connected），無法以帳號權限
 | 本地 SQLite 檔 | gateway / 本機驗證 / Spring Boot demo | 零依賴、可攜、SQL 與 D1 相容；適合離線流程測試與種子資料重播 |
 | Jetpack Room3 + SQLite（KMP） | SDK client/server 本地持久化 | Room 3（androidx.room3）KMP 支援 Android/iOS/JVM，BundledSQLiteDriver 統一 SQLite 版本，coroutines-first、KSP-only。適合 SDK 存 session/KV/收據/離線佇列；注意無 iosX64、每 target 需 KSP 設定、Web 需自備 worker |
 | SQLDelight | KMP 替代 | 若 Room3 CI 整合卡關的備案；不要與 Room 並存 |
+| EdgeOne PostgreSQL（Beta 免費） | 備援/對照 | 見 §3.1；不作權威帳本 |
+
+### 3.1 PostgreSQL（EdgeOne Beta）vs D1/SQLite
+
+- 功能：PG 交易/並發/型別強於 SQLite，正式版帳本若量大是候選；
+  但第一代資料量小，SQLite 已足夠，PG 優勢用不到。
+- 一致性與可攜：D1/SQLite/Room3 同 SQL 方言、同一份 schema 產生，
+  本機可重播；換 PG 等於第二套 schema 與遷移，驗證期不值得。
+- 風險：EdgeOne PG 為 Beta + 免費，額度/存續/備份政策不確定，
+  資料落地中國/新加坡（§1.2）；權威 escrow 帳本不放 Beta 免費庫。
+- 結論：第一代維持 D1 主庫 + Room3 本地；PG 只在 EdgeOne 對照實作
+  需要時放假名 demo 資料，正式版再依量評估自架/託管 PG。
 
 關係定版：
-- 後端權威帳本 = D1（Workers），不搬到 Room。
+- 後端權威帳本 = D1（Workers），不搬到 Room、不搬到 EdgeOne PG Beta。
 - SDK 本地狀態 = Room3/SQLite（KMP 共用 schema 概念，SQL 方言與 D1 對齊）。
 - 驗證平台本機重播 = SQLite 檔，schema 由同一份 SQL 產生，避免三套漂移。
 - 密鑰/密碼永不入 DB 種子、程式碼、repo、文件；種子只放假名帳號與示範商品，
@@ -73,7 +118,7 @@ Google Docs connector 目前未連接（not_connected），無法以帳號權限
 - 先 KMP CI 轉綠（JVM jar 為門檻），再真 SDK 串 EMQX+公開 init 全鏈一遍。
 - D1 種子/重置腳本與 ledger 守恆檢查自動化。
 - Room3 本地持久化先盲寫 schema/DAO，CI 編譯驗證，不本機跑 gradle。
-- Google 文件服務到位後，依 §1 框架評估是否替換任一第一代元件。
+- EdgeOne 備援部署（§1.4）為可選項，不擋主線；Sit 開帳號後再執行。
 
 ### 4.3 通過標準
 
