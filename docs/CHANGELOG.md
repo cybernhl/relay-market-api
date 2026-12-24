@@ -2,6 +2,8 @@
 
 ## v0.3.0-plan（2026-12-24）
 
+- 第一代驗證平台評估 docs/gen1-validation-platform.md（2026-12-25）：Google 文件未讀取限制、評估框架、SQLite/Room3/D1 分工、完整流程測試規劃
+
 - 完整流程缺失審查 docs/flow-gap-audit.md：媒合前/中/後、雙層加密加工 key、Ktor executor、錯誤/結算/風控/觀測/版本/合規，分級 P0(12/28前)/P1(上線前)/P2
 - PRODUCTION-PLAN v0.3 §8 彙總 P0 清單與現況更新
 

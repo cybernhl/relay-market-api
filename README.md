@@ -59,6 +59,7 @@ PoC 已拆分進本 repo（`v0.1.0-poc`），機制經本地 PoC 與 smoke test 
 | 2026-12-24 | v0.2.0-demo | 切換 D1 `relay-market-demo`：schema/種子套用 remote、binding `DB`、移除 Durable Object store；補節點配置複檢/試連與逾時立即退款端點，線上全流程驗證（開戶 1000→結算→逾時重送→餘額 780） |
 
 | 2026-12-24 | v0.3.0-plan | 完整流程缺失審查 docs/flow-gap-audit.md + PRODUCTION-PLAN v0.3 §8 |
+| 2026-12-25 | v0.3.0-plan | 第一代驗證平台評估 docs/gen1-validation-platform.md：SQLite/Room3/D1 分工、完整流程測試規劃 |
 | 2026-12-24 | v0.1.0-poc | Git 工作規則：fetch/pull 先行、不開分支（docs/git-workflow.md） |
 
 完整紀錄見 [docs/CHANGELOG.md](docs/CHANGELOG.md)。PoC 轉正式規劃主副本見 [docs/PRODUCTION-PLAN.md](docs/PRODUCTION-PLAN.md)。
