@@ -43,6 +43,8 @@ PoC 已拆分進本 repo（`v0.1.0-poc`），機制經本地 PoC 與 smoke test 
 
 商城為 server 群組的信任與 fencing 權威：核發成員證書（seller_id、server_id、server 公鑰、角色 primary/backup、優先序、效期、group_id；新成員需賣家帳號授權 + 商城審核/試連）、移除成員時撤銷證書並輪替群組金鑰（新金鑰 sealed 下發其餘成員）、故障仲裁後核發單調遞增 epoch/lease（舊 epoch 訊息與同 epoch 衝突由 SDK 端拒絕）。介面見 `relay_market_api/server_group.py`（`issue_member_certificate` / `EpochAuthority` / `ServerGroup.remove_member`，vendored 自 relay-sdk-core）；MD5 不用於傳輸，完整性靠 AEAD tag 與簽章。
 
+> Git 規則：動手前先 fetch / pull --rebase 同步、不開分支、不 force push，見 [docs/git-workflow.md](docs/git-workflow.md)。
+
 ## History / 變更歷史
 
 | 日期 | 版本 | 變更 |
@@ -54,5 +56,7 @@ PoC 已拆分進本 repo（`v0.1.0-poc`），機制經本地 PoC 與 smoke test 
 | 2026-12-24 | v0.1.0-poc | README History 章節 + docs/CHANGELOG.md；修正狀態敘述與文件索引 |
 | 2026-12-24 | v0.1.0-poc | PRODUCTION-PLAN 主副本入 git：docs/PRODUCTION-PLAN.md，之後每次更動 commit+push |
 | 2026-12-24 | v0.2.0-demo | Workers 後端 demo 上線 relay-market-api-demo.sitdev002.workers.dev：模組化 routes/services/repositories、上架/下單/狀態/重送/餘額、CORS 限宿主、mock 媒合推進；D1 schema 已備待 token 補 D1 Edit，先用 Durable Object 持久化（見 workers/） |
+
+| 2026-12-24 | v0.1.0-poc | Git 工作規則：fetch/pull 先行、不開分支（docs/git-workflow.md） |
 
 完整紀錄見 [docs/CHANGELOG.md](docs/CHANGELOG.md)。PoC 轉正式規劃主副本見 [docs/PRODUCTION-PLAN.md](docs/PRODUCTION-PLAN.md)。

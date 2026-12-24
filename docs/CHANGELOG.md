@@ -2,6 +2,8 @@
 
 ## v0.2.0-demo（2026-12-24）
 
+- 2026-12-24：Git 工作規則 docs/git-workflow.md（動手前 fetch/pull --rebase 同步、不開分支、禁止 force push）
+
 - Workers 後端 demo：workers/ 模組化（routes/services/repositories 分離、單一職責），API 上架/下單/訂單狀態/重送/餘額、CORS 限宿主、mock 媒合狀態推進（逾時重送/自動退款、結算 90/10、escrow ledger）
 - 部署 relay-market-api-demo.sitdev002.workers.dev，curl 全流程驗證通過；本機 node test 4/4
 - D1 schema（accounts/listings/orders/escrow_ledger）與 repository SQL 已備；部署 token 缺 D1 Edit（wrangler d1 Authentication error），暫用 Durable Object 單例持久化，補權限後依 wrangler.toml 切 D1
