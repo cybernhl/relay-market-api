@@ -27,6 +27,10 @@ Marketplace backend — accounts, escrow ledger, matching state machine, dynamic
 
 PoC 已拆分進本 repo（`v0.1.0-poc`），機制經本地 PoC 與 smoke test 驗證；尚未發布正式版，介面可能變更。
 
+## Workers demo（正式化第一步）
+
+`workers/`：Cloudflare Workers 版 market-api demo，已部署 https://relay-market-api-demo.sitdev002.workers.dev ，與 relay-market plugin `mode="api"` 對齊。詳見 [workers/README.md](workers/README.md)。
+
 ## 文件
 
 見 [docs/](docs/README.md)。
@@ -49,5 +53,6 @@ PoC 已拆分進本 repo（`v0.1.0-poc`），機制經本地 PoC 與 smoke test 
 | 2026-12-24 | v0.1.0-poc | SPEC §19 server 群組：成員證書核發、移除撤銷+群組金鑰輪替、epoch/lease 仲裁（`d337ecc`） |
 | 2026-12-24 | v0.1.0-poc | README History 章節 + docs/CHANGELOG.md；修正狀態敘述與文件索引 |
 | 2026-12-24 | v0.1.0-poc | PRODUCTION-PLAN 主副本入 git：docs/PRODUCTION-PLAN.md，之後每次更動 commit+push |
+| 2026-12-24 | v0.2.0-demo | Workers 後端 demo 上線 relay-market-api-demo.sitdev002.workers.dev：模組化 routes/services/repositories、上架/下單/狀態/重送/餘額、CORS 限宿主、mock 媒合推進；D1 schema 已備待 token 補 D1 Edit，先用 Durable Object 持久化（見 workers/） |
 
 完整紀錄見 [docs/CHANGELOG.md](docs/CHANGELOG.md)。PoC 轉正式規劃主副本見 [docs/PRODUCTION-PLAN.md](docs/PRODUCTION-PLAN.md)。

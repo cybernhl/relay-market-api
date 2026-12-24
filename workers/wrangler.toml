@@ -1,0 +1,26 @@
+name = "relay-market-api-demo"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+[vars]
+ALLOWED_ORIGINS = "https://relay-market-demo.pages.dev"
+MATCH_STEP_MS = "1200"
+
+# D1（需 token 加 Account -> D1 -> Edit 後啟用）:
+#   wrangler d1 create relay-market-demo
+#   wrangler d1 execute relay-market-demo --remote --file=schema.sql
+# 然後取消下面註解並填 database_id 重新部署。未綁定時自動用 in-memory demo store（isolate 重啟即重置）。
+# [[d1_databases]]
+# binding = "DB"
+# database_name = "relay-market-demo"
+# database_id = "<填入>"
+
+# D1 權限未補前用 Durable Object 單例持久化；切 D1 後移除本段與 migration。
+[[durable_objects.bindings]]
+name = "MARKET_STORE"
+class_name = "MarketStore"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["MarketStore"]
