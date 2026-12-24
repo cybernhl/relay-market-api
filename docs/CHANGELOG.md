@@ -1,5 +1,10 @@
 # relay-market-api CHANGELOG
 
+## v0.3.0-plan（2026-12-24）
+
+- 完整流程缺失審查 docs/flow-gap-audit.md：媒合前/中/後、雙層加密加工 key、Ktor executor、錯誤/結算/風控/觀測/版本/合規，分級 P0(12/28前)/P1(上線前)/P2
+- PRODUCTION-PLAN v0.3 §8 彙總 P0 清單與現況更新
+
 ## v0.2.0-demo（2026-12-24）
 
 - 切換 D1：建立 `relay-market-demo`、套用 schema.sql（accounts/listings/orders/escrow_ledger + 種子）、wrangler binding `DB` 部署；移除 Durable Object demo store（migration v2 deleted_classes），health `store:"d1"`

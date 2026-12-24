@@ -2,7 +2,7 @@
 
 
 > **慣例（2026-12-24 Sit 指示）**：本檔主副本在此（relay-market-api `docs/PRODUCTION-PLAN.md`），以 git 版為準；plan 每次更動都必須 commit（message 說明變更）+ push，並同步 README History 與 docs/CHANGELOG.md。其餘 7 repo 只放連結，不複製內容，避免漂移。本機 `~/workspace/api-relay-mqtt-ssh/PRODUCTION-PLAN.md` 為工作副本，與 git 版不一致時以 git 版為準。
-- 版本：v0.2（2026-12-24，含 §7 Sit 17:44 指示）
+- 版本：v0.3（2026-12-24，含 §7 Sit 17:44 指示與 §8 流程缺失審查）
 - 定位：**匿名撮合商城平台**，以 plugin / library 形式嵌入宿主商城（XX 商城的附加小賣店/功能），其他專案可 import 同一套元件開自己的媒合專區。
 - 依據：`SPEC.md`（§18.6–§18.16 商城流程、§19 server 群組、HiveMQ/EMQX/全外部實測紀錄）、`provider-price-comparison.md`（2026-12-23 查核，價格需於承諾前重查）。
 - 原則：未經 Sit 決定的事項一律標「待決」，不寫成既定事實。PoC 已證明的與未證明的分開標示。
@@ -307,3 +307,15 @@ Sit 指示：SDK 封裝與前端/後端同步推進，技術棧定為 **Kotlin M
 - **Rust core（必要時）**：加密（Ed25519/X25519/HKDF/AEAD）與狀態機若需跨語言一致性/效能/防竄改，抽 Rust crate 經 **UniFFI** 產生 Kotlin/Swift 綁定，Android+iOS+JVM 共用同一核心；KMP 層只做 API 與平台整合。觸發條件：KMP 加密函式庫成熟度不足、三平台行為一致性測試成本過高、或需 ESP32/嵌入式共用核心。
 - **PoC Python 對照遷移路徑**：Python PoC 模組為規格與測試向量來源（common/peer/server_group/camouflage/cover_traffic/init_brokers）；遷移順序 core 狀態機與加密向量先行（以 PoC unit 148+server_group 51 為對照測試集，逐項移植為 KMP commonTest），再 server/client facade，最後 demo apps 改 KMP 範例；Python 版保留為對照實作與 e2e 驅動，直到 KMP 版全外部流程 13/13 等效通過。
 - 同步節奏：Phase 1 plugin 介面、Phase 2 API、Phase 4 SDK 三者以同一份介面契約（訂單狀態、錯誤碼、事件）對齊，任一變更三邊同步更新文件與測試。
+
+---
+
+## 8. 完整流程缺失審查（2026-12-24，v0.3）
+
+全文見 [flow-gap-audit.md](flow-gap-audit.md)。分級：P0=12/28 前必補、P1=上線前、P2=之後。
+
+P0 彙總：KMP CI 轉綠+jar 驗證、Ktor engine 向量差異表、executor 不自動 redirect 與 timeout 由 deadline 推導、加工 key 模型定版（賣家資產、平台不持有）與加工失敗 fallback 拍板（建議 502）、錯誤碼目錄、版本相容矩陣、envelope 版本語意、媒合指標記錄、demo 數字標示、KV 統一 pair array、presence/試連 demo 邊界標明。
+
+P1 重點：真試連+定期複檢、seat 原子扣減、session 續期/排空、大 payload 分塊、加工 key 輪替/外洩處置、DNS rebinding、帳本稽核與爭議收據 schema、宿主錢包補償、風控連動、合規文件。
+
+現況更新（v0.2 後）：plugin demo 接 Workers+D1 真後端並美化上線；gateway 第一代公開 init 定版；SDK KMP 盲寫+CI 盲修；怪異 HTTP 390 筆與雙層加密回應鏈路 538 筆全過，Kotlin 向量同步 CI 驗證。

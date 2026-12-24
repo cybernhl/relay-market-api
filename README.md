@@ -58,6 +58,7 @@ PoC 已拆分進本 repo（`v0.1.0-poc`），機制經本地 PoC 與 smoke test 
 | 2026-12-24 | v0.2.0-demo | Workers 後端 demo 上線 relay-market-api-demo.sitdev002.workers.dev：模組化 routes/services/repositories、上架/下單/狀態/重送/餘額、CORS 限宿主、mock 媒合推進；D1 schema 已備待 token 補 D1 Edit，先用 Durable Object 持久化（見 workers/） |
 | 2026-12-24 | v0.2.0-demo | 切換 D1 `relay-market-demo`：schema/種子套用 remote、binding `DB`、移除 Durable Object store；補節點配置複檢/試連與逾時立即退款端點，線上全流程驗證（開戶 1000→結算→逾時重送→餘額 780） |
 
+| 2026-12-24 | v0.3.0-plan | 完整流程缺失審查 docs/flow-gap-audit.md + PRODUCTION-PLAN v0.3 §8 |
 | 2026-12-24 | v0.1.0-poc | Git 工作規則：fetch/pull 先行、不開分支（docs/git-workflow.md） |
 
 完整紀錄見 [docs/CHANGELOG.md](docs/CHANGELOG.md)。PoC 轉正式規劃主副本見 [docs/PRODUCTION-PLAN.md](docs/PRODUCTION-PLAN.md)。
