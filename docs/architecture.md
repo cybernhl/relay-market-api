@@ -6,3 +6,9 @@
 - 收據對帳後放款，爭議凍結
 
 狀態：規劃中，依 PoC 驗證結果逐步落實。
+
+## Server 群組證書與 epoch 仲裁（SPEC §19）
+
+- 成員加入：賣家帳號授權 + 商城審核/試連後核發簽章證書（seller/server/公鑰/角色/優先序/效期/group_id）。
+- 成員移除：撤銷證書 + 輪替群組金鑰，新金鑰 sealed 下發其餘成員（被移除者拿不到）。
+- 故障仲裁：presence/LWT + 低頻心跳閾值確認後核發單調 epoch/lease 給次順位 server；SDK 端以 epoch fencing 拒絕舊 epoch 與同 epoch 衝突。
