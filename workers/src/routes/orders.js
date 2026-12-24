@@ -8,3 +8,6 @@ export const getOrder = async (ctx) =>
   json(await ctx.orderService.getMine(requireAccount(ctx.request), ctx.params.id));
 export const resendOrder = async (ctx) =>
   json(await ctx.orderService.resend(requireAccount(ctx.request), ctx.params.id));
+
+export const refundOrder = async (ctx) =>
+  json(await ctx.orderService.refund(requireAccount(ctx.request), ctx.params.id));

@@ -43,3 +43,23 @@ test('create listing + auth + cors', async () => {
   const bad = await call('/api/marketplace/orders', { method: 'OPTIONS', headers: { Origin: 'https://evil.example' } });
   assert.equal(bad.status, 403);
 });
+test('node config validate/test + timeout immediate refund', async () => {
+  const seller = { Authorization: 'Bearer <redacted>', 'Content-Type': 'application/json' };
+  const cfg = { provider: 'emqx', host: 'node.example.com', port: 8883, tls: true, username: 'u', password: 'password123' };
+  const v = await (await call('/api/marketplace/listings/validate-config', { method: 'POST', headers: seller, body: JSON.stringify({ config: cfg }) })).json();
+  assert.equal(v.ok, true); assert.equal(v.preview.password, '••••••••');
+  const t = await (await call('/api/marketplace/listings/test-connection', { method: 'POST', headers: seller, body: JSON.stringify({ config: cfg }) })).json();
+  assert.equal(t.ok, true);
+  const bad = await (await call('/api/marketplace/listings/test-connection', { method: 'POST', headers: seller, body: JSON.stringify({ config: { ...cfg, host: 'fail.example.com' } }) })).json();
+  assert.equal(bad.ok, false);
+
+  const buyer = { Authorization: 'Bearer <redacted>', 'Content-Type': 'application/json' };
+  const o = await (await call('/api/marketplace/orders', { method: 'POST', headers: buyer, body: JSON.stringify({ listing_id: 'svc-sg-01' }) })).json();
+  await sleep(200);
+  const timeout = await (await call('/api/marketplace/orders/' + o.id, { headers: buyer })).json();
+  assert.equal(timeout.state, 'timeout');
+  const refunded = await (await call(`/api/marketplace/orders/${o.id}/refund`, { method: 'POST', headers: buyer })).json();
+  assert.equal(refunded.state, 'refunded');
+  const acct = await (await call('/api/marketplace/account', { headers: buyer })).json();
+  assert.equal(acct.balance, 1000); assert.equal(acct.escrow, 0);
+});

@@ -8,6 +8,7 @@ import { LedgerService } from './services/ledgerService.js';
 import { ListingService } from './services/listingService.js';
 import { MatchingService } from './services/matchingService.js';
 import { OrderService } from './services/orderService.js';
+import { NodeConfigService } from './services/nodeConfigService.js';
 
 export function buildContext(request, env) {
   const accounts = new AccountRepository(env);
@@ -21,6 +22,7 @@ export function buildContext(request, env) {
     request, env, params: {},
     accountService,
     listingService: new ListingService(listings, accountService),
+    nodeConfigService: new NodeConfigService(),
     orderService: new OrderService({ listings, orders, accountService, ledgerService, matching }),
   };
 }

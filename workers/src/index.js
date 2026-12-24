@@ -20,4 +20,3 @@ export default {
     }
   },
 };
-export { MarketStore } from './db/durableStore.js';

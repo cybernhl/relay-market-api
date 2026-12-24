@@ -2,6 +2,10 @@
 
 ## v0.2.0-demo（2026-12-24）
 
+- 切換 D1：建立 `relay-market-demo`、套用 schema.sql（accounts/listings/orders/escrow_ledger + 種子）、wrangler binding `DB` 部署；移除 Durable Object demo store（migration v2 deleted_classes），health `store:"d1"`
+- 補 plugin api 模式端點：listings validate-config/test-connection（後端複檢、密碼遮罩、不存密鑰；demo 試連，正式版 gateway 實際試連）、orders refund（逾時立即退款）
+- 驗證：node test 5/5；線上 curl 全流程（開戶 1000、TW 結算後 900、SG 逾時→重送 attempt 2→結算、最終餘額 780/託管 0）
+
 - 2026-12-24：Git 工作規則 docs/git-workflow.md（動手前 fetch/pull --rebase 同步、不開分支、禁止 force push）
 
 - Workers 後端 demo：workers/ 模組化（routes/services/repositories 分離、單一職責），API 上架/下單/訂單狀態/重送/餘額、CORS 限宿主、mock 媒合狀態推進（逾時重送/自動退款、結算 90/10、escrow ledger）

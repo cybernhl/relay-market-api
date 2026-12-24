@@ -1,6 +1,6 @@
 import { badRequest, conflict, notFound } from '../http/errors.js';
 import { newId } from './ids.js';
-// 訂單邏輯：下單扣款託管、查詢（先推進狀態）、重送（上限 3 次）。
+// 訂單邏輯：下單扣款託管、查詢（先推進狀態）、重送（上限 3 次）、逾時立即退款。
 export const toOrderView = (o) => ({
   id: o.id, listing_id: o.listing_id, title: o.title, price: o.price,
   state: o.state, step: o.step, attempt: o.attempt,
@@ -47,6 +47,18 @@ export class OrderService {
     order.seller_online = 1; // demo：重送後賣家上線
     order.attempt_started_at = Date.now();
     order.state = 'escrow'; order.step = `已重送（第 ${order.attempt} 次），重新媒合中`;
+    return toOrderView(await this.orders.update(order));
+  }
+  // 立即退款（僅逾時訂單）：與自動退款共用 ledger，避免重複退款。
+  async refund(buyerId, orderId) {
+    const raw = await this.orders.get(orderId);
+    if (!raw || raw.buyer_id !== buyerId) throw notFound('訂單不存在');
+    const order = await this.matching.advance(raw);
+    if (order.state === 'refunded') return toOrderView(order);
+    if (order.state !== 'timeout') throw conflict('僅逾時訂單可立即退款');
+    if (!order.refunded_at) { order.refunded_at = Date.now(); await this.ledgerService.refund(order); }
+    order.state = 'refunded';
+    order.step = '已退款至帳戶餘額，下次購買優先扣抵';
     return toOrderView(await this.orders.update(order));
   }
 }
