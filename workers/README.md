@@ -25,7 +25,7 @@ API（與 relay-market plugin `mode="api"` 對齊）：
 - `POST /api/marketplace/orders/:id/resend`（逾時重送，上限 3 次）、`POST /api/marketplace/orders/:id/refund`（逾時立即退款）
 - `POST /api/marketplace/listings/validate-config`、`POST /api/marketplace/listings/test-connection`（節點配置複檢/demo 試連，不存密鑰）
 - Auth：`Authorization: Bearer <宿主 token>`（demo 直接映射假名帳號，首次自動開戶餘額 1000）
-- CORS 限 `ALLOWED_ORIGINS`（預設 relay-market-demo.pages.dev）+ localhost
+- CORS 限 `ALLOWED_ORIGINS`（Cloudflare Pages 主站 + EdgeOne 備援站 `relay-market-demo-*.edgeone.dev` pattern）+ localhost
 - Mock 媒合推進：`MATCH_STEP_MS`（預設 1200）一步；離線逾時→重送/自動退款回餘額；結算賣家 90%/平台 10%，每筆寫 escrow ledger
 
 儲存：Cloudflare D1 `relay-market-demo`（binding `DB`，schema.sql 已套用 remote）；

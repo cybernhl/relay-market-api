@@ -2,6 +2,8 @@
 
 ## v0.3.0-plan（2026-12-24）
 
+- 2026-12-25：初代驗證公開 Demo 雙部署點串接：Workers CORS `ALLOWED_ORIGINS` 加入 EdgeOne 網域（exact + `https://relay-market-demo-*.edgeone.dev` pattern，cors.js 萬用字元只比對一段 [a-z0-9-]，其他 edgeone 子網域仍 403）；Workers 已部署，node test 5/5（含 EdgeOne preflight 204/惡意 403）；線上雙 origin 驗證：preflight 204、開戶 1000→購買 svc-tw-01→結算 closed→餘額 900（Pages 與 EdgeOne 各一遍）
+
 - 第一代驗證平台評估 docs/gen1-validation-platform.md（2026-12-25）：SQLite/Room3/D1 分工、完整流程測試規劃
 - EdgeOne Makers 評估（2026-12-25，Google 文件已讀）：騰訊雲 serverless 全端託管（靜態/Edge+Cloud Functions/KV 1GB/Blob 1GB/PG Beta 免費、無常駐、函式 120s、免費非商用無 SLA、國際站免備案）；採用為 plugin 靜態備援與 API 契約對照，不採用於 gateway/broker 常駐與權威帳本，中國/新加坡區域延遲、資料落地與免費額度縮水風險明列，附驗證步驟
 

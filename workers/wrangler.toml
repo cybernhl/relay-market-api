@@ -4,7 +4,7 @@ compatibility_date = "2026-12-01"
 workers_dev = true
 
 [vars]
-ALLOWED_ORIGINS = "https://relay-market-demo.pages.dev"
+ALLOWED_ORIGINS = "https://relay-market-demo.pages.dev,https://relay-market-demo-dpfcqmbeg8ez.edgeone.dev,https://relay-market-demo-*.edgeone.dev"
 MATCH_STEP_MS = "1200"
 
 # D1 正式 demo 儲存（schema.sql 已套用到 remote）。

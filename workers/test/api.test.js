@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert';
 import worker from '../src/index.js';
-const env = { ALLOWED_ORIGINS: 'https://relay-market-demo.pages.dev', MATCH_STEP_MS: '50' };
+const env = { ALLOWED_ORIGINS: 'https://relay-market-demo.pages.dev,https://relay-market-demo-*.edgeone.dev', MATCH_STEP_MS: '50' };
 const call = (path, opts = {}) => worker.fetch(new Request('http://x' + path, opts), env);
 const auth = { Authorization: 'Bearer demo-buyer-1', 'Content-Type': 'application/json' };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -42,6 +42,12 @@ test('create listing + auth + cors', async () => {
   assert.equal(pre.headers.get('Access-Control-Allow-Origin'), 'https://relay-market-demo.pages.dev');
   const bad = await call('/api/marketplace/orders', { method: 'OPTIONS', headers: { Origin: 'https://evil.example' } });
   assert.equal(bad.status, 403);
+  // EdgeOne 第二部署點（部署網域含 hash，pattern 只放行本專案前綴）
+  const eo = await call('/api/marketplace/orders', { method: 'OPTIONS', headers: { Origin: 'https://relay-market-demo-dpfcqmbeg8ez.edgeone.dev' } });
+  assert.equal(eo.status, 204);
+  assert.equal(eo.headers.get('Access-Control-Allow-Origin'), 'https://relay-market-demo-dpfcqmbeg8ez.edgeone.dev');
+  const eoBad = await call('/api/marketplace/orders', { method: 'OPTIONS', headers: { Origin: 'https://other-project.edgeone.dev' } });
+  assert.equal(eoBad.status, 403);
 });
 test('node config validate/test + timeout immediate refund', async () => {
   const seller = { Authorization: 'Bearer <redacted>', 'Content-Type': 'application/json' };

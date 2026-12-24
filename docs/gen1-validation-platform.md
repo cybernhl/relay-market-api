@@ -124,3 +124,12 @@ Edge Functions + Cloud Functions、KV 1GB、Blob 1GB、PostgreSQL（Beta）免�
 
 - 端到端主流程 + 異常路徑全綠，ledger 守恆，client blindness 成立，
   無真實密碼出現在程式碼/DB/repo/log，指標有數字可回報。
+
+
+## 雙部署點串接狀態（2026-12-25）
+
+- EdgeOne 備援站已部署：https://relay-market-demo-dpfcqmbeg8ez.edgeone.dev/
+  與 Cloudflare Pages 主站 https://relay-market-demo.pages.dev/ 互鏈，
+  兩邊 api 模式共用本 Workers + D1 後端。
+- CORS 已放行 EdgeOne 網域（exact + 專案前綴 pattern），雙邊購買流程驗證通過
+  （開戶 1000 → 購買 → 結算 → 餘額 900）。

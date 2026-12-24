@@ -63,4 +63,6 @@ PoC 已拆分進本 repo（`v0.1.0-poc`），機制經本地 PoC 與 smoke test 
 | 2026-12-25 | v0.3.0-plan | EdgeOne Makers 評估補入 gen1 文件：靜態/API 備援對照採用、gateway/broker/權威帳本不採用、PG Beta vs D1、區域與資料落地風險 |
 | 2026-12-24 | v0.1.0-poc | Git 工作規則：fetch/pull 先行、不開分支（docs/git-workflow.md） |
 
+| 2026-12-25 | v0.2.0-demo | CORS 放行 EdgeOne 備援部署點（exact + `relay-market-demo-*.edgeone.dev` pattern，萬用字元只比對一段）：初代驗證公開 Demo 雙部署點（Pages + EdgeOne）共用同一 Workers+D1，雙邊購買結算驗證，Workers 已部署 |
+
 完整紀錄見 [docs/CHANGELOG.md](docs/CHANGELOG.md)。PoC 轉正式規劃主副本見 [docs/PRODUCTION-PLAN.md](docs/PRODUCTION-PLAN.md)。
