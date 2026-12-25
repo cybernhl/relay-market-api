@@ -65,4 +65,6 @@ PoC 已拆分進本 repo（`v0.1.0-poc`），機制經本地 PoC 與 smoke test 
 
 | 2026-12-25 | v0.2.0-demo | CORS 放行 EdgeOne 備援部署點（exact + `relay-market-demo-*.edgeone.dev` pattern，萬用字元只比對一段）：初代驗證公開 Demo 雙部署點（Pages + EdgeOne）共用同一 Workers+D1，雙邊購買結算驗證，Workers 已部署 |
 
+| 2026-12-25 | v0.2.0-demo | 初代全流程橋接：購買觸發 gateway dispatch 媒合通知到 init 等待 topic（手機 SDK 內建 init 自動 ack/交握/demo/回報結算），配對碼輔助領取；雙網站+本地雙 SDK 實例全流程實測 PASS，手冊與全測報告 docs/gen1-full-flow-test.md、docs/gen1-full-test-report.md |
+
 完整紀錄見 [docs/CHANGELOG.md](docs/CHANGELOG.md)。PoC 轉正式規劃主副本見 [docs/PRODUCTION-PLAN.md](docs/PRODUCTION-PLAN.md)。

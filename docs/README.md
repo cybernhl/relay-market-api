@@ -6,3 +6,5 @@
 - [Git 工作規則（fetch/pull 先行、不開分支）](git-workflow.md)
 - [完整流程缺失審查](flow-gap-audit.md)
 - [第一代驗證平台評估](gen1-validation-platform.md)
+- [初代全流程實測手冊](gen1-full-flow-test.md)
+- [初代全測報告](gen1-full-test-report.md)

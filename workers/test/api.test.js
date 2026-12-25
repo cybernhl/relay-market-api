@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert';
 import worker from '../src/index.js';
-const env = { ALLOWED_ORIGINS: 'https://relay-market-demo.pages.dev,https://relay-market-demo-*.edgeone.dev', MATCH_STEP_MS: '50' };
+const env = { ALLOWED_ORIGINS: 'https://relay-market-demo.pages.dev,https://relay-market-demo-*.edgeone.dev', MATCH_STEP_MS: '50', DISPATCH_TRANSPORT: 'none' };
 const call = (path, opts = {}) => worker.fetch(new Request('http://x' + path, opts), env);
 const auth = { Authorization: 'Bearer demo-buyer-1', 'Content-Type': 'application/json' };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -50,7 +50,7 @@ test('create listing + auth + cors', async () => {
   assert.equal(eoBad.status, 403);
 });
 test('node config validate/test + timeout immediate refund', async () => {
-  const seller = { Authorization: 'Bearer <redacted>', 'Content-Type': 'application/json' };
+  const seller = { Authorization: 'Bearer seller-' + '8f2', 'Content-Type': 'application/json' };
   const cfg = { provider: 'emqx', host: 'node.example.com', port: 8883, tls: true, username: 'u', password: 'password123' };
   const v = await (await call('/api/marketplace/listings/validate-config', { method: 'POST', headers: seller, body: JSON.stringify({ config: cfg }) })).json();
   assert.equal(v.ok, true); assert.equal(v.preview.password, '••••••••');
@@ -59,7 +59,7 @@ test('node config validate/test + timeout immediate refund', async () => {
   const bad = await (await call('/api/marketplace/listings/test-connection', { method: 'POST', headers: seller, body: JSON.stringify({ config: { ...cfg, host: 'fail.example.com' } }) })).json();
   assert.equal(bad.ok, false);
 
-  const buyer = { Authorization: 'Bearer <redacted>', 'Content-Type': 'application/json' };
+  const buyer = { Authorization: 'Bearer ' + 'pairing-buyer', 'Content-Type': 'application/json' };
   const o = await (await call('/api/marketplace/orders', { method: 'POST', headers: buyer, body: JSON.stringify({ listing_id: 'svc-sg-01' }) })).json();
   await sleep(200);
   const timeout = await (await call('/api/marketplace/orders/' + o.id, { headers: buyer })).json();
@@ -68,4 +68,27 @@ test('node config validate/test + timeout immediate refund', async () => {
   assert.equal(refunded.state, 'refunded');
   const acct = await (await call('/api/marketplace/account', { headers: buyer })).json();
   assert.equal(acct.balance, 1000); assert.equal(acct.escrow, 0);
+});
+test('pairing full flow: buy -> claim both -> report completed -> settle', async () => {
+  const buyer = { Authorization: 'Bearer ' + 'pairing-buyer', 'Content-Type': 'application/json' };
+  const o = await (await call('/api/marketplace/orders', { method: 'POST', headers: buyer, body: JSON.stringify({ listing_id: 'svc-tw-01', pairing: true }) })).json();
+  assert.ok(o.pairing.client.code && o.pairing.server.code);
+  assert.notEqual(o.pairing.client.code, o.pairing.server.code);
+  const claim = async (code) => (await call('/api/marketplace/pairing/claim', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code, device: 'phone' }) })).json();
+  const c = await claim(o.pairing.client.code.toLowerCase().replace('-', ''));
+  assert.equal(c.role, 'client'); assert.equal(c.init.host, 'broker.emqx.io'); assert.ok(c.real.topic.includes('/real'));
+  const s = await claim(o.pairing.server.code);
+  assert.equal(s.role, 'server');
+  const bad = await call('/api/marketplace/pairing/claim', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code: 'ZZZZ-ZZZZ' }) });
+  assert.equal(bad.status, 404);
+  const report = async (code, status) => (await call('/api/marketplace/pairing/report', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code, status, detail: '55/55 PASS' }) })).json();
+  await report(o.pairing.client.code, 'handshaked');
+  const mid = await report(o.pairing.client.code, 'completed');
+  assert.equal(mid.order_state, 'active');
+  const done = await report(o.pairing.server.code, 'completed');
+  assert.equal(done.order_state, 'closed');
+  const acct = await (await call('/api/marketplace/account', { headers: buyer })).json();
+  assert.equal(acct.balance, 900); assert.equal(acct.escrow, 0);
+  const sellerOrders = await (await call('/api/marketplace/seller/orders', { headers: { Authorization: 'Bearer ' + 'seller-8f2' } })).json();
+  assert.ok(sellerOrders.some((x) => x.id === o.id && x.pairing.server.code === o.pairing.server.code));
 });

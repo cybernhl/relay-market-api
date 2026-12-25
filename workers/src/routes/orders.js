@@ -11,3 +11,5 @@ export const resendOrder = async (ctx) =>
 
 export const refundOrder = async (ctx) =>
   json(await ctx.orderService.refund(requireAccount(ctx.request), ctx.params.id));
+export const listSellerOrders = async (ctx) =>
+  json(await ctx.orderService.listSellerMine(requireAccount(ctx.request)));

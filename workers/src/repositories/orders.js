@@ -18,6 +18,10 @@ export class OrderRepository {
     if (this.db) return (await this.db.prepare('SELECT * FROM orders WHERE buyer_id=? ORDER BY created_at DESC').bind(buyerId).all()).results;
     return [...mem.orders.values()].filter((o) => o.buyer_id === buyerId).sort((a, b) => b.created_at - a.created_at);
   }
+  async listBySeller(sellerId) {
+    if (this.db) return (await this.db.prepare('SELECT * FROM orders WHERE seller_id=? ORDER BY created_at DESC').bind(sellerId).all()).results;
+    return [...mem.orders.values()].filter((o) => o.seller_id === sellerId).sort((a, b) => b.created_at - a.created_at);
+  }
   async update(row) {
     row.updated_at = Date.now();
     if (this.db) await this.db.prepare(

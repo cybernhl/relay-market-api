@@ -2,7 +2,8 @@ import { notFound } from './http/errors.js';
 import { health } from './routes/health.js';
 import { listListings, createListing, validateListingConfig, testListingConnection } from './routes/listings.js';
 import { getAccount } from './routes/account.js';
-import { listOrders, createOrder, getOrder, resendOrder, refundOrder } from './routes/orders.js';
+import { listOrders, createOrder, getOrder, resendOrder, refundOrder, listSellerOrders } from './routes/orders.js';
+import { claimPairing, reportPairing } from './routes/pairing.js';
 
 const ROUTES = [
   ['GET', /^\/$/, health],
@@ -17,6 +18,9 @@ const ROUTES = [
   ['GET', /^\/api\/marketplace\/orders\/(?<id>[^/]+)$/, getOrder],
   ['POST', /^\/api\/marketplace\/orders\/(?<id>[^/]+)\/resend$/, resendOrder],
   ['POST', /^\/api\/marketplace\/orders\/(?<id>[^/]+)\/refund$/, refundOrder],
+  ['GET', /^\/api\/marketplace\/seller\/orders$/, listSellerOrders],
+  ['POST', /^\/api\/marketplace\/pairing\/claim$/, claimPairing],
+  ['POST', /^\/api\/marketplace\/pairing\/report$/, reportPairing],
 ];
 export async function route(ctx) {
   const { pathname } = new URL(ctx.request.url);

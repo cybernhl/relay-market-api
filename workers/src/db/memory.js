@@ -1,6 +1,6 @@
 // In-memory demo store（未綁 D1 時）：isolate 生命週期內有效，重啟重置。
 export const mem = {
-  accounts: new Map(), listings: new Map(), orders: new Map(), ledger: [],
+  accounts: new Map(), listings: new Map(), orders: new Map(), ledger: [], pairings: new Map(),
   seeded: false,
 };
 export const SEED_LISTINGS = [

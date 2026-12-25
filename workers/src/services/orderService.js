@@ -7,8 +7,8 @@ export const toOrderView = (o) => ({
   created: new Date(o.created_at).toISOString(),
 });
 export class OrderService {
-  constructor({ listings, orders, accountService, ledgerService, matching }) {
-    Object.assign(this, { listings, orders, accountService, ledgerService, matching });
+  constructor({ listings, orders, accountService, ledgerService, matching, pairingService }) {
+    Object.assign(this, { listings, orders, accountService, ledgerService, matching, pairingService });
   }
   async buy(buyerId, body) {
     const listing = await this.listings.get(String(body.listing_id || ''));
@@ -23,19 +23,42 @@ export class OrderService {
       attempt_started_at: now, settled_at: null, refunded_at: null, created_at: now, updated_at: now,
     });
     await this.ledgerService.hold(order);
+    // 全流程橋接：pairing=true 產生雙手機配對碼，狀態改由手機回報驅動。
+    if (body.pairing || body.dispatch) {
+      order.step = '已付款託管，媒合通知發送中';
+      await this.orders.update(order);
+      await this.pairingService.createForOrder(order);
+      try { await this.pairingService.dispatch(order); }
+      catch (e) { order.step = '媒合通知發送失敗，可用配對碼輔助領取：' + String(e.message || e).slice(0, 80); await this.orders.update(order); }
+      const pairing = await this.pairingService.codesFor(order.id);
+      return { ...toOrderView(order), pairing };
+    }
     return toOrderView(await this.matching.advance(order, now));
+  }
+  async _view(order) {
+    const advanced = await this.matching.advance(order);
+    const pairing = this.pairingService ? await this.pairingService.codesFor(advanced.id) : null;
+    return pairing ? { ...toOrderView(advanced), pairing } : toOrderView(advanced);
   }
   async listMine(buyerId) {
     await this.accountService.ensure(buyerId);
     const rows = await this.orders.listByBuyer(buyerId);
     const views = [];
-    for (const o of rows) views.push(toOrderView(await this.matching.advance(o)));
+    for (const o of rows) views.push(await this._view(o));
+    return views;
+  }
+  // 賣家視角：自己商品的訂單（含 server 配對碼，給賣方手機）。
+  async listSellerMine(sellerId) {
+    await this.accountService.ensure(sellerId);
+    const rows = await this.orders.listBySeller(sellerId);
+    const views = [];
+    for (const o of rows) views.push(await this._view(o));
     return views;
   }
   async getMine(buyerId, orderId) {
     const order = await this.orders.get(orderId);
     if (!order || order.buyer_id !== buyerId) throw notFound('訂單不存在');
-    return toOrderView(await this.matching.advance(order));
+    return this._view(order);
   }
   async resend(buyerId, orderId) {
     const raw = await this.orders.get(orderId);

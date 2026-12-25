@@ -1,3 +1,8 @@
+## 2026-12-25 初代全流程橋接
+
+- Workers：pairings 表 + dispatch（MQTT over WSS 發媒合通知到 relay/gen1/wait/{identity}）、配對碼 claim 輔助、手機 report handshaked/completed 雙完成結算、30 分鐘逾時作廢退款、賣家訂單端點；node test 6/6，線上雙 SDK 實例全流程 PASS
+- 手冊 docs/gen1-full-flow-test.md、全測報告 docs/gen1-full-test-report.md（既有測試全彙總 0 失敗）
+
 # relay-market-api CHANGELOG
 
 ## v0.3.0-plan（2026-12-24）

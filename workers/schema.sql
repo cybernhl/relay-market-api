@@ -49,3 +49,16 @@ INSERT OR IGNORE INTO listings(id,seller_id,title,region,price,unit,descr,rating
   ('svc-tw-01','seller-8f2','台灣節點加工服務','TW',100,'次媒合','請求加工與回應加工，單次媒合、持續 session、多筆交易。',4.9,1,0),
   ('svc-jp-01','seller-3a1','日本節點加工服務','JP',150,'次媒合','低延遲加工服務，適合即時查詢類請求。',4.8,1,0),
   ('svc-sg-01','seller-9c7','新加坡節點加工服務','SG',120,'次媒合','東南亞節點，賣家目前離線（演示逾時退款用）。',4.6,0,0);
+
+CREATE TABLE IF NOT EXISTS pairings (
+  code TEXT PRIMARY KEY,
+  order_id TEXT NOT NULL,
+  role TEXT NOT NULL,
+  status TEXT NOT NULL DEFAULT 'waiting',
+  device TEXT NOT NULL DEFAULT '',
+  detail TEXT NOT NULL DEFAULT '',
+  created_at INTEGER NOT NULL,
+  updated_at INTEGER NOT NULL,
+  expires_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_pairings_order ON pairings(order_id);
