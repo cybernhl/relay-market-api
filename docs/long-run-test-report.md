@@ -1,0 +1,34 @@
+# 多輪長時間測試報告（Sit issue #13）
+
+起跑：2026-12-25 22:40 Asia/Taipei。Runner：`scripts/long_run_test.py`
+（每輪怪異+fuzz、每 3 輪全流程；失敗分類記錄 error_class/tail，
+不靜默吞錯；結果 JSONL 本機 `~/workspace/api-relay-mqtt-ssh/long-run/results.jsonl`）。
+
+## 首批 30 輪（2026-12-25 22:40–22:56，100/100 suite-runs PASS）
+
+| 套件 | 輪次 | 通過 | 每輪案例 | 平均耗時 |
+|---|---:|---:|---:|---:|
+| 怪異 HTTP（KV 拆解重組 post） | 30 | 30 | 390（accept 335 / reject 55） | 0.5s |
+| 怪異 response chain（雙層加密） | 30 | 30 | 538（accept 489 / reject 49） | 1.2s |
+| robustness fuzz（錯誤分類不吞錯） | 30 | 30 | 316 probes | 0.1s |
+| 全流程 run_all（unit/server-group/e2e/marketplace：逾時/斷線/重送/解密零容忍/failover） | 10 | 10 | 300 | 90.2s |
+
+合計案例執行：390×30 + 538×30 + 316×30 + 300×10 = 40,320 筆，0 失敗。
+
+## 一天排程
+
+Cron `relay-long-run-test` 每小時一輪（怪異 390+538+fuzz 316+全流程 300），
+2026-12-25 23:09 起至 2026-12-26 22:38 Asia/Taipei，約 24 輪；
+到期自動彙總更新本報告、加密 outbox 回覆 issue #13、移除 cron。
+中途失敗輪次即時明列 error_class，不等到期。
+
+## 涵蓋與邊界
+
+- 拆 KV 自動打：client 重組真實 HTTP post 到 mock target 原始解析比對。
+- 雙層加密：target body 加工 key 加密，client KV+AEAD 第二層，
+  server 雙解加工，client blindness 每筆驗證。
+- 複雜狀況：拆解錯誤 reject 分類、framing/smuggling、逾時退款、
+  重送冷卻/上限、斷線 failover、解密失敗零容忍、竄改回報，
+  皆在全流程套件內重複跑。
+- 未涵蓋：真機手機收 init（待 Sit 實測）、Kotlin CI 編譯結果、
+  公開 broker 長時間穩定性（排程輪次為本地 broker + 本地套件）。

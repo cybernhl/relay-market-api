@@ -1,3 +1,9 @@
+## 2026-12-25 多輪長時間測試（issue #13）
+
+- scripts/long_run_test.py：每輪怪異390+雙層鏈538+fuzz316、每3輪全流程300，失敗分類記錄不吞錯
+- 首批 30 輪 100/100 suite-runs PASS（40,320 案例執行，0 失敗）；cron relay-long-run-test 每小時一輪至 2026-12-26 22:38 自動彙總+outbox 回覆+移除排程
+- 報告 docs/long-run-test-report.md
+
 ## 2026-12-25 初代全流程橋接
 
 - Workers：pairings 表 + dispatch（MQTT over WSS 發媒合通知到 relay/gen1/wait/{identity}）、配對碼 claim 輔助、手機 report handshaked/completed 雙完成結算、30 分鐘逾時作廢退款、賣家訂單端點；node test 6/6，線上雙 SDK 實例全流程 PASS
