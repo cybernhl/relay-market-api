@@ -1,3 +1,10 @@
+## 2026-12-27 多輪長時間測試結案（issue #13）
+
+- 全程（2026-12-25 22:40 – 2026-12-26 22:11 Asia/Taipei）199/199 suite-runs PASS，0 失敗：怪異 HTTP 390×55、雙層加密 chain 538×55、robustness fuzz 316×55、全流程 300×34，合計 78,620 案例執行
+- 排程段 99 筆全過（含 2026-12-26 09:10 一組額外怪異+fuzz 三件套，照實計入）；全流程平均 90.9s、最長 102.3s
+- 彙總 docs/long-run-test-report.md；加密 outbox 回覆 issue #13；cron relay-long-run-test 移除
+- 未涵蓋不變：真機手機收 init、Kotlin CI、公開 broker 長時間穩定性
+
 ## 2026-12-25 多輪長時間測試（issue #13）
 
 - scripts/long_run_test.py：每輪怪異390+雙層鏈538+fuzz316、每3輪全流程300，失敗分類記錄不吞錯
