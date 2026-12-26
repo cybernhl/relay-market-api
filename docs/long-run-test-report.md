@@ -51,3 +51,18 @@ Cron `relay-long-run-test` 每小時一輪（怪異 390+538+fuzz 316+全流程 3
   皆在全流程套件內重複跑。
 - 未涵蓋：真機手機收 init（待 Sit 實測）、Kotlin CI 編譯結果、
   公開 broker 長時間穩定性（排程輪次為本地 broker + 本地套件）。
+
+## 第二天長跑（Sit 2026-12-27 再跑一天，issue #13）
+
+奇特/怪異 request & respond：拆 KV 自動打、雙層加密、複雜狀況
+（非 MQTT chat）。首批 2026-12-27 01:36–01:38 Asia/Taipei 跑 3 輪：
+怪異 HTTP 390×3、雙層加密 chain 538×3、robustness fuzz 316×3、
+全流程 run_all 300×1，合計 10/10 suite-runs PASS、0 失敗
+（案例執行 390×3+538×3+316×3+300 = 4,032 筆；全流程 91.2s）。
+結果 JSONL 本機 `~/workspace/api-relay-mqtt-ssh/long-run/results-day2.jsonl`。
+
+Cron `relay-long-run-test-day2` 每小時一輪（怪異 390+538+fuzz 316+
+全流程 300），2026-12-27 02:09 Asia/Taipei 起約 24 輪，
+至 2026-12-28 01:38 Asia/Taipei 到期彙總：更新本報告、
+加密 outbox 回覆 issue #13 新序號、移除 cron。無失敗不打擾，
+有失敗立即回報 error_class 與 tail。
