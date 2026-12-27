@@ -71,5 +71,6 @@ PoC 已拆分進本 repo（`v0.1.0-poc`），機制經本地 PoC 與 smoke test 
 
 | 2026-12-27 | v0.2.0-demo | 多輪長時間測試結案（issue #13）：首批+一天排程全程 199/199 suite-runs PASS（78,620 案例執行，0 失敗），彙總更新 docs/long-run-test-report.md，cron relay-long-run-test 移除 |
 | 2026-12-27 | v0.3.0-plan | 多輪長跑第二天啟動（issue #13）：首批 3 輪 10/10 PASS，cron 每小時一輪至 2026-12-28 01:38 彙總 |
+| 2026-12-28 | v0.3.0-plan | 多輪長跑第二天結案（issue #13）：113/113 suite-runs PASS（43,876 案例執行，0 失敗；兩天合計 312/312、122,496 筆），彙總 docs/long-run-test-report.md，cron relay-long-run-test-day2 移除 |
 
 完整紀錄見 [docs/CHANGELOG.md](docs/CHANGELOG.md)。PoC 轉正式規劃主副本見 [docs/PRODUCTION-PLAN.md](docs/PRODUCTION-PLAN.md)。
