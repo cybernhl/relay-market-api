@@ -1,3 +1,10 @@
+## 2026-12-29 再次全測試（retest）
+
+- 全套件：PoC run_all 300/300（unit 148 + server_group 51 + e2e 23 + marketplace 78）、怪異 HTTP 480/480、雙層加密 chain 605/605、robustness fuzz 316 probes 0 failures、plugin npm 27 passed、Workers node --test 6/6；各 repo smoke ok（demo-client public-surface 紅燈已修並複驗）
+- 同一 session 連續 30 筆 txn（混怪異 payload）：30/30 成功，延遲 median 203ms / p95 291ms / max 303ms；結算 settled=30、charge=400、refund=50、disputed=[]
+- 線上全過程：賣家上架 201 → 買家購買 201 託管 → init dispatch 雙實例收到 → ack → real 交握（Ed25519+X25519）→ 怪異 KV 雙層加密 txn → 雙 completed → closed 結算 90/10（買家 900/0、賣家 1090）；Pages/Workers/EdgeOne HTTP 200、CORS preflight 204
+- 發現：公開 init broker 匿名傳遞不穩定（MQTT5 不傳遞、3.1.1 偶遺失，dispatch 4 次有效嘗試 2 次未送達）；EdgeOne 備援仍舊 zip（6698 vs Pages 7372 bytes）；線上 listings 含 retest 資料待清理。報告 docs/retest-2026-12-29.md
+
 ## 2026-12-29 public 前整理
 
 - README 補結構圖（core/shared/app 分層對照）、模組職責表、快速開始、文件索引；LICENSE proprietary 佔位提醒（授權待 owner 決定）

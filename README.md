@@ -95,6 +95,7 @@ PoC 已拆分進本 repo（`v0.1.0-poc`），機制經本地 PoC 與 smoke test 
 
 | 日期 | 版本 | 變更 |
 |---|---|---|
+| 2026-12-29 | v0.2.0-demo | 再次全測試：PoC 300/300、怪異 480/480、雙層 chain 605/605、fuzz 316/0、plugin 27、Workers 6/6；同 session 30 筆 txn 30/30；線上上架→購買→init 通知→交握→雙層加密 txn→結算 90/10 全流程 PASS；公開 init broker 傳遞不穩定與 EdgeOne 舊 zip 兩項發現，報告 docs/retest-2026-12-29.md |
 | 2026-12-29 | v0.1.0-poc | public 前整理：README 補結構圖/模組職責表/快速開始/文件索引、LICENSE 佔位提醒；secret 與 transport 洩漏掃描（見 docs/CHANGELOG） |
 | 2026-12-24 | v0.1.0-poc | 初始骨架：README + docs/architecture.md（`e364d2b`） |
 | 2026-12-24 | v0.1.0-poc | PoC 拆分進 repo：marketplace/platform/platform_api（託管上架、escrow/餘額、媒合狀態機、結算、風控），vendored 模組見 VENDORED.md（`db5f7cc`） |
