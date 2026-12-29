@@ -1,3 +1,9 @@
+## 2026-12-29 public 前整理
+
+- README 補結構圖（core/shared/app 分層對照）、模組職責表、快速開始、文件索引；LICENSE proprietary 佔位提醒（授權待 owner 決定）
+- secret 掃描（工作樹 + git history）：無真實密碼/token/私鑰，命中皆範例/測試佔位值
+- transport 洩漏檢查：公開面（README/plugin/demo）維持中性用語；技術文件與程式碼內部實作細節屬內部文件，public 前由 owner 決定揭露範圍
+
 ## 2026-12-28 多輪長時間測試第二天結案（issue #13）
 
 - 第二天全程（2026-12-27 01:36 – 2026-12-28 02:11 Asia/Taipei）113/113 suite-runs PASS，0 失敗：怪異 HTTP 390×29、雙層加密 chain 538×29、robustness fuzz 316×29、全流程 300×26，合計 43,876 案例執行；全流程平均 90.4s、最長 91.6s

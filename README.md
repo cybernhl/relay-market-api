@@ -12,6 +12,43 @@ Marketplace backend — accounts, escrow ledger, matching state machine, dynamic
 
 商城後端控制面：假名帳號、託管上架、escrow 與餘額帳本、媒合狀態機、動態密語產生、結算放款/退款、風控與竄改回報處置。經 relay-init-gateway 內部 API 下發媒合，不直接碰傳輸層。
 
+## 結構（對照 core / shared / app 分層）
+
+本 repo 是 **app 層（商城後端控制面）**；Python PoC 與 Workers demo 兩套實作並存，正式版以 Workers 線為起點。
+
+```
+relay-market-api/
+├── workers/            部署版後端（Cloudflare Workers + D1）
+│   └── src/            routes（HTTP 轉換）/ services（業務）/
+│                       repositories（資料存取）/ db / http / auth
+├── relay_market_api/   Python PoC：marketplace（上架/escrow/結算/風控）、
+│                       platform（媒合狀態機）、platform_api（HTTP API）、
+│                       server_group（§19 證書/epoch）、vendored 共用模組
+├── docs/               架構、PRODUCTION-PLAN 主副本、實測報告
+├── scripts/            長時間測試等工具
+├── tests/              Python smoke test
+└── backup-init-templates.json   備援入口模板（無密語，動態產生）
+```
+
+| 模組 | 職責 |
+|---|---|
+| `workers/src/routes/` | HTTP 端點：listings/account/orders/pairing/health |
+| `workers/src/services/` | 業務邏輯：媒合、帳本、訂單、節點配置驗證、配對下發 |
+| `workers/src/repositories/` + `db/` | D1 資料存取與 schema（本機測試用 memory store） |
+| `relay_market_api/marketplace.py` | PoC 託管上架、escrow/餘額、重送、風控 |
+| `relay_market_api/platform.py` | PoC 媒合狀態機與結算 |
+| `relay_market_api/server_group.py` | §19 成員證書核發/撤銷、epoch/lease 仲裁（vendored） |
+| `docs/PRODUCTION-PLAN.md` | 全專案正式化規劃主副本（其他 repo 只連結） |
+
+## 快速開始
+
+```bash
+python3 tests/test_smoke.py             # Python PoC smoke
+cd workers && npm test                  # Workers 本機測試（node --test，memory store）
+# 線上 demo：https://relay-market-api-demo.sitdev002.workers.dev/health
+# 部署需 owner 憑證（不入 repo），見 workers/README.md
+```
+
 ## 與其他 repo 的關係
 
 | Repo | 職責 |
@@ -22,6 +59,8 @@ Marketplace backend — accounts, escrow ledger, matching state machine, dynamic
 | relay-sdk-core | SDK 共用核心（私有） |
 | relay-sdk-server | 加工端 SDK |
 | relay-sdk-client | 執行端 SDK |
+| relay-demo-server-app | 加工端示意 app |
+| relay-demo-client-app | 執行端示意 app（含 Android demo） |
 
 ## 狀態
 
@@ -31,9 +70,14 @@ PoC 已拆分進本 repo（`v0.1.0-poc`），機制經本地 PoC 與 smoke test 
 
 `workers/`：Cloudflare Workers 版 market-api demo，已部署 https://relay-market-api-demo.sitdev002.workers.dev ，與 relay-market plugin `mode="api"` 對齊。詳見 [workers/README.md](workers/README.md)。
 
-## 文件
+## 文件索引
 
-見 [docs/](docs/README.md)。
+- [docs/README.md](docs/README.md)：文件總索引
+- [docs/PRODUCTION-PLAN.md](docs/PRODUCTION-PLAN.md)：PoC 轉正式規劃（主副本）
+- [docs/architecture.md](docs/architecture.md)：後端架構規劃
+- [workers/README.md](workers/README.md)：Workers demo 模組與 API
+- [docs/gen1-full-flow-test.md](docs/gen1-full-flow-test.md)：初代全流程實測手冊
+- [docs/CHANGELOG.md](docs/CHANGELOG.md)：變更歷史
 
 ## PoC 程式碼
 
@@ -45,10 +89,13 @@ PoC 已拆分進本 repo（`v0.1.0-poc`），機制經本地 PoC 與 smoke test 
 
 > Git 規則：動手前先 fetch / pull --rebase 同步、不開分支、不 force push，見 [docs/git-workflow.md](docs/git-workflow.md)。
 
+> 授權：`LICENSE` 目前為 proprietary 佔位（All rights reserved），正式授權方式待 owner 決定；public 前須先定版，勿逕行套用開源授權。
+
 ## History / 變更歷史
 
 | 日期 | 版本 | 變更 |
 |---|---|---|
+| 2026-12-29 | v0.1.0-poc | public 前整理：README 補結構圖/模組職責表/快速開始/文件索引、LICENSE 佔位提醒；secret 與 transport 洩漏掃描（見 docs/CHANGELOG） |
 | 2026-12-24 | v0.1.0-poc | 初始骨架：README + docs/architecture.md（`e364d2b`） |
 | 2026-12-24 | v0.1.0-poc | PoC 拆分進 repo：marketplace/platform/platform_api（託管上架、escrow/餘額、媒合狀態機、結算、風控），vendored 模組見 VENDORED.md（`db5f7cc`） |
 | 2026-12-24 | v0.1.0-poc | 補齊 .gitignore、LICENSE 佔位、SECURITY.md、CI workflow、版本 badge（`0c1eb25`） |
